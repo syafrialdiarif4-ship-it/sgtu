@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Pemesanan - Admin SGTU</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-university me-2"></i>
+                SGTU - Admin Panel
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard User
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-cog me-1"></i>Admin
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/admin">Dashboard Admin</a></li>
+                            <li><a class="dropdown-item" href="/admin/facilities">Kelola Fasilitas</a></li>
+                            <li><a class="dropdown-item active" href="/admin/bookings">Kelola Pemesanan</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-shield me-1"></i><%= user.fullName || user.username %>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/logout">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h3 mb-2">Kelola Pemesanan</h1>
+                        <p class="text-muted mb-0">Setujui atau tolak pemesanan fasilitas dari pengguna</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Menunggu</h5>
+                                <h2 class="mb-0"><%= bookings.filter(b => b.status === 'pending').length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-clock fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Disetujui</h5>
+                                <h2 class="mb-0"><%= bookings.filter(b => b.status === 'approved').length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-danger text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Ditolak</h5>
+                                <h2 class="mb-0"><%= bookings.filter(b => b.status === 'rejected').length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-times-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Total</h5>
+                                <h2 class="mb-0"><%= bookings.length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-calendar-check fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="statusFilter" class="form-label">Filter Status</label>
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">Semua Status</option>
+                                    <option value="pending">Menunggu Persetujuan</option>
+                                    <option value="approved">Disetujui</option>
+                                    <option value="rejected">Ditolak</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="facilityFilter" class="form-label">Filter Fasilitas</label>
+                                <input type="text" class="form-control" id="facilityFilter" placeholder="Nama fasilitas...">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="userFilter" class="form-label">Filter Pemesan</label>
+                                <input type="text" class="form-control" id="userFilter" placeholder="Nama pemesan...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i>Daftar Pemesanan
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <% if (bookings.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Pemesan</th>
+                                            <th>Fasilitas</th>
+                                            <th>Tanggal</th>
+                                            <th>Waktu</th>
+                                            <th>Tujuan</th>
+                                            <th>Status</th>
+                                            <th>Tanggal Pesan</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="bookingsTable">
+                                        <% bookings.forEach((booking, index) => { %>
+                                            <tr class="booking-row" 
+                                                data-status="<%= booking.status %>"
+                                                data-facility="<%= booking.facility_name.toLowerCase() %>"
+                                                data-user="<%= booking.user_name.toLowerCase() %>">
+                                                <td><%= index + 1 %></td>
+                                                <td>
+                                                    <i class="fas fa-user me-1"></i>
+                                                    <strong><%= booking.user_name %></strong>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-building me-1"></i>
+                                                    <%= booking.facility_name %>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    <%= moment(booking.booking_date).format('DD/MM/YYYY') %>
+                                                </td>
+                                                <td>
+                                                    <i class="fas fa-clock me-1"></i>
+                                                    <%= booking.start_time %> - <%= booking.end_time %>
+                                                </td>
+                                                <td>
+                                                    <small><%= booking.purpose.substring(0, 50) %>...</small>
+                                                </td>
+                                                <td>
+                                                    <% if (booking.status === 'pending') { %>
+                                                        <span class="badge bg-warning">
+                                                            <i class="fas fa-clock me-1"></i>Menunggu
+                                                        </span>
+                                                    <% } else if (booking.status === 'approved') { %>
+                                                        <span class="badge bg-success">
+                                                            <i class="fas fa-check me-1"></i>Disetujui
+                                                        </span>
+                                                    <% } else if (booking.status === 'rejected') { %>
+                                                        <span class="badge bg-danger">
+                                                            <i class="fas fa-times me-1"></i>Ditolak
+                                                        </span>
+                                                    <% } %>
+                                                </td>
+                                                <td>
+                                                    <small class="text-muted">
+                                                        <%= moment(booking.created_at).format('DD/MM/YYYY HH:mm') %>
+                                                    </small>
+                                                </td>
+                                                <td>
+                                                    <% if (booking.status === 'pending') { %>
+                                                        <div class="btn-group" role="group">
+                                                            <form method="POST" action="/admin/bookings/<%= booking.id %>/approve" class="d-inline">
+                                                                <button type="submit" class="btn btn-sm btn-success" 
+                                                                        onclick="return confirm('Setujui pemesanan ini?')">
+                                                                    <i class="fas fa-check"></i>
+                                                                </button>
+                                                            </form>
+                                                            <form method="POST" action="/admin/bookings/<%= booking.id %>/reject" class="d-inline">
+                                                                <button type="submit" class="btn btn-sm btn-danger" 
+                                                                        onclick="return confirm('Tolak pemesanan ini?')">
+                                                                    <i class="fas fa-times"></i>
+                                                                </button>
+                                                            </form>
+                                                            <button type="button" class="btn btn-sm btn-outline-info" 
+                                                                    data-bs-toggle="modal" 
+                                                                    data-bs-target="#viewModal<%= booking.id %>">
+                                                                <i class="fas fa-eye"></i>
+                                                            </button>
+                                                        </div>
+                                                    <% } else { %>
+                                                        <button type="button" class="btn btn-sm btn-outline-info" 
+                                                                data-bs-toggle="modal" 
+                                                                data-bs-target="#viewModal<%= booking.id %>">
+                                                            <i class="fas fa-eye"></i> Detail
+                                                        </button>
+                                                    <% } %>
+                                                </td>
+                                            </tr>
+
+                                            <!-- View Modal -->
+                                            <div class="modal fade" id="viewModal<%= booking.id %>" tabindex="-1">
+                                                <div class="modal-dialog modal-lg">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Detail Pemesanan</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="row">
+                                                                <div class="col-md-6">
+                                                                    <h6 class="text-muted mb-3">Informasi Pemesan</h6>
+                                                                    <table class="table table-sm">
+                                                                        <tr>
+                                                                            <td><strong>Nama:</strong></td>
+                                                                            <td><%= booking.user_name %></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><strong>Tanggal Pesan:</strong></td>
+                                                                            <td><%= moment(booking.created_at).format('DD/MM/YYYY HH:mm') %></td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </div>
+                                                                <div class="col-md-6">
+                                                                    <h6 class="text-muted mb-3">Informasi Pemesanan</h6>
+                                                                    <table class="table table-sm">
+                                                                        <tr>
+                                                                            <td><strong>Fasilitas:</strong></td>
+                                                                            <td><%= booking.facility_name %></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><strong>Tanggal:</strong></td>
+                                                                            <td><%= moment(booking.booking_date).format('DD/MM/YYYY') %></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><strong>Waktu:</strong></td>
+                                                                            <td><%= booking.start_time %> - <%= booking.end_time %></td>
+                                                                        </tr>
+                                                                        <tr>
+                                                                            <td><strong>Status:</strong></td>
+                                                                            <td>
+                                                                                <% if (booking.status === 'pending') { %>
+                                                                                    <span class="badge bg-warning">Menunggu</span>
+                                                                                <% } else if (booking.status === 'approved') { %>
+                                                                                    <span class="badge bg-success">Disetujui</span>
+                                                                                <% } else if (booking.status === 'rejected') { %>
+                                                                                    <span class="badge bg-danger">Ditolak</span>
+                                                                                <% } %>
+                                                                            </td>
+                                                                        </tr>
+                                                                    </table>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-3">
+                                                                <div class="col-12">
+                                                                    <h6 class="text-muted mb-2">Tujuan Penggunaan</h6>
+                                                                    <p class="bg-light p-3 rounded"><%= booking.purpose %></p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <% if (booking.status === 'pending') { %>
+                                                                <form method="POST" action="/admin/bookings/<%= booking.id %>/reject" class="d-inline">
+                                                                    <button type="submit" class="btn btn-danger" 
+                                                                            onclick="return confirm('Tolak pemesanan ini?')">
+                                                                        <i class="fas fa-times me-2"></i>Tolak
+                                                                    </button>
+                                                                </form>
+                                                                <form method="POST" action="/admin/bookings/<%= booking.id %>/approve" class="d-inline">
+                                                                    <button type="submit" class="btn btn-success" 
+                                                                            onclick="return confirm('Setujui pemesanan ini?')">
+                                                                        <i class="fas fa-check me-2"></i>Setujui
+                                                                    </button>
+                                                                </form>
+                                                            <% } %>
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-5">
+                                <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                                <h4 class="text-muted">Belum Ada Pemesanan</h4>
+                                <p class="text-muted">Pemesanan dari pengguna akan muncul di sini.</p>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Syafriyaldi Global Technology University</h5>
+                    <p class="mb-0">Sistem Informasi Manajemen Fasilitas</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">© 2024 PT. Arif Syafriyaldi Siber Indonesia</p>
+                    <small>Project Leader: Arif Syafriyaldi</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Filter functionality
+        function filterBookings() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const facilityFilter = document.getElementById('facilityFilter').value.toLowerCase();
+            const userFilter = document.getElementById('userFilter').value.toLowerCase();
+            const bookingRows = document.querySelectorAll('.booking-row');
+
+            bookingRows.forEach(row => {
+                const status = row.dataset.status;
+                const facility = row.dataset.facility;
+                const user = row.dataset.user;
+
+                const statusMatch = !statusFilter || status === statusFilter;
+                const facilityMatch = !facilityFilter || facility.includes(facilityFilter);
+                const userMatch = !userFilter || user.includes(userFilter);
+
+                if (statusMatch && facilityMatch && userMatch) {
+                    row.style.display = 'table-row';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Add event listeners
+        document.getElementById('statusFilter').addEventListener('change', filterBookings);
+        document.getElementById('facilityFilter').addEventListener('input', filterBookings);
+        document.getElementById('userFilter').addEventListener('input', filterBookings);
+    </script>
+</body>
+</html>

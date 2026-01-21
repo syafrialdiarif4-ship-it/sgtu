@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem Informasi Fasilitas SGTU</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-university me-2"></i>
+                SGTU - Sistem Fasilitas
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/facilities">
+                            <i class="fas fa-building me-1"></i>Fasilitas
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/bookings">
+                            <i class="fas fa-calendar-check me-1"></i>Pemesanan Saya
+                        </a>
+                    </li>
+                    <% if (user.role === 'admin') { %>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-cog me-1"></i>Admin
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/admin">Dashboard Admin</a></li>
+                                <li><a class="dropdown-item" href="/admin/facilities">Kelola Fasilitas</a></li>
+                                <li><a class="dropdown-item" href="/admin/bookings">Kelola Pemesanan</a></li>
+                            </ul>
+                        </li>
+                    <% } %>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i><%= user.fullName || user.username %>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/logout">
+                                <i class="fas fa-sign-out-alt me-1"></i>Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Welcome Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="bg-primary text-white p-4 rounded">
+                    <h1 class="h3 mb-2">Selamat Datang, <%= user.fullName || user.username %>!</h1>
+                    <p class="mb-0">Dashboard Sistem Informasi Fasilitas SGTU</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Total Fasilitas</h5>
+                                <h2 class="mb-0"><%= facilities.length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-building fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Fasilitas Tersedia</h5>
+                                <h2 class="mb-0"><%= facilities.filter(f => f.status === 'available').length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Pemesanan Aktif</h5>
+                                <h2 class="mb-0"><%= recentBookings.filter(b => b.status === 'approved').length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-calendar-check fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card bg-danger text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Menunggu Persetujuan</h5>
+                                <h2 class="mb-0"><%= recentBookings.filter(b => b.status === 'pending').length %></h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-clock fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bolt me-2"></i>Aksi Cepat
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <a href="/facilities" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-building me-2"></i>Lihat Semua Fasilitas
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="/bookings" class="btn btn-outline-success w-100">
+                                    <i class="fas fa-calendar-check me-2"></i>Pemesanan Saya
+                                </a>
+                            </div>
+                            <% if (user.role === 'admin') { %>
+                                <div class="col-md-4 mb-3">
+                                    <a href="/admin/facilities/add" class="btn btn-outline-info w-100">
+                                        <i class="fas fa-plus me-2"></i>Tambah Fasilitas
+                                    </a>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Pemesanan Terbaru
+                        </h5>
+                        <a href="/bookings" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+                    </div>
+                    <div class="card-body">
+                        <% if (recentBookings.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Fasilitas</th>
+                                            <th>Tanggal</th>
+                                            <th>Waktu</th>
+                                            <th>Status</th>
+                                            <% if (user.role === 'admin') { %>
+                                                <th>Pemesan</th>
+                                            <% } %>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% recentBookings.forEach(booking => { %>
+                                            <tr>
+                                                <td><%= booking.facility_name %></td>
+                                                <td><%= moment(booking.booking_date).format('DD/MM/YYYY') %></td>
+                                                <td><%= booking.start_time %> - <%= booking.end_time %></td>
+                                                <td>
+                                                    <% if (booking.status === 'pending') { %>
+                                                        <span class="badge bg-warning">Menunggu</span>
+                                                    <% } else if (booking.status === 'approved') { %>
+                                                        <span class="badge bg-success">Disetujui</span>
+                                                    <% } else if (booking.status === 'rejected') { %>
+                                                        <span class="badge bg-danger">Ditolak</span>
+                                                    <% } %>
+                                                </td>
+                                                <% if (user.role === 'admin') { %>
+                                                    <td><%= booking.user_name %></td>
+                                                <% } %>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center py-4">
+                                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Belum ada pemesanan</p>
+                                <a href="/facilities" class="btn btn-primary">Mulai Pesan Fasilitas</a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Syafriyaldi Global Technology University</h5>
+                    <p class="mb-0">Sistem Informasi Manajemen Fasilitas</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">© 2024 PT. Arif Syafriyaldi Siber Indonesia</p>
+                    <small>Project Leader: Arif Syafriyaldi</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
